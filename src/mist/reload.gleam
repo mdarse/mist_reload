@@ -35,13 +35,17 @@ pub fn wrap(handler) {
 
   let _ =
     radiate.new()
-    |> radiate.add_dir("src")
+    // Resolve the absolute path of "src" to avoid macOS issues
+    |> radiate.add_dir(absname("src"))
     |> radiate.on_reload(fn(_state: Nil, _file) {
       actor.send(registry.data, Broadcast(Reloaded))
     })
     |> radiate.start()
   debug_handler(registry.data, handler)
 }
+
+@external(erlang, "filename", "absname")
+fn absname(path: String) -> String
 
 const debug_script = "<script>
   let reloading = false;
